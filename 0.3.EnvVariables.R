@@ -376,54 +376,8 @@ dev.off()
 cat(sprintf("\nwrote %s and %s\n", png_out, curve_out))
 
 ##PALTIDE
-
-pal_SF <- read.csv("rawdata/Climate/Paltide_RSL_SF.csv")
-pal_FB <- read.csv("rawdata/Climate/Paltide_RSL_FB.csv")
-pal_MB <- read.csv("rawdata/Climate/Paltide_RSL_MB.csv")
-
-#where are we 
-str(pal_MB)
-
-pal <- list(PC012 = pal_FB, PC014 = pal_MB, GC017 = pal_SF)
-
-## unique grid location(s) per core
-pal_loc <- do.call(rbind, lapply(names(pal), function(id) {
-  d <- pal[[id]]
-  u <- unique(d[, c("longitude", "latitude")])
-  i <- match(id, sites$CoreID)
-  data.frame(CoreID   = id,
-             site_lon = sites$lon[i], site_lat = sites$lat[i],
-             pal_lon  = u$longitude,  pal_lat  = u$latitude,
-             stringsAsFactors = FALSE)
-}))
-
-pal_loc$dist_km <- round(gc_dist(pal_loc$site_lon, pal_loc$site_lat,
-                                 pal_loc$pal_lon,  pal_loc$pal_lat), 1)
-pal_loc$loc <- ave(seq_len(nrow(pal_loc)), pal_loc$CoreID, FUN = seq_along)
-
-write.csv(pal_loc, "rawdata/Climate/site_paltide_cells.csv", row.names = FALSE)
-pxlim <- range(c(pal_loc$site_lon, pal_loc$pal_lon)) + c(-1, 1)
-pylim <- range(c(pal_loc$site_lat, pal_loc$pal_lat)) + c(-0.5, 0.5)
-
-
-pdf("figures/Climate/paltide_sitesused.pdf",height=5,width = 4)
-basemap(limits = c(pxlim, pylim), bathy.style = "rcb",
-        rotate = TRUE, glaciers = TRUE) +
-  ggspatial::geom_spatial_segment(
-    aes(x = site_lon, y = site_lat, xend = pal_lon, yend = pal_lat),
-    data = pal_loc, crs = 4326, great_circle = FALSE,
-    color = "grey30", lwd = 0.5) +
-  ggspatial::geom_spatial_point(aes(x = pal_lon, y = pal_lat), data = pal_loc,
-                                color = "darkorange3", cex = 3, crs = 4326) +
-  ggspatial::geom_spatial_point(aes(x = lon, y = lat), data = sites,
-                                color = "black", cex = 3.5, crs = 4326) +
-  ggspatial::geom_spatial_point(aes(x = lon, y = lat), data = sites,
-                                color = c("#1F5C8B", "#C1663A", "#4E8C57"),
-                                cex = 2.5, crs = 4326) +
-  xlab("") + ylab("") +
-  annotation_scale(location = "br") +
-  annotation_north_arrow(location = "tr", which_north = "true",
-                         height = unit(0.9, "cm"), width = unit(0.9, "cm"))
-dev.off()
+pal <- read.csv("rawdata/Climate/PalTideRSL.csv")
+pal2 <- pal[!pal$Age>12000,]
+write.csv(pal2,"cleandata/Climate/PAL.csv")
 
 
